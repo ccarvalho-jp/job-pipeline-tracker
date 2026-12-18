@@ -78,12 +78,12 @@ describe('POST /api/auth/register', () => {
   });
 
   it.each([
-    [{ name: 'A', email: 'ada@example.com', password: 'password-123' }, 'short name'],
-    [{ name: 'Ada', email: 'not-an-email', password: 'password-123' }, 'invalid email'],
-    [{ name: 'Ada', email: 'ada@example.com', password: 'short' }, 'short password'],
-    [{ name: 'Ada', email: 'ada@example.com', password: 'x'.repeat(73) }, 'long password'],
-    [{ name: 'Ada', email: 'ada@example.com' }, 'missing password'],
-  ])('returns 422 for invalid input (%s)', async (payload) => {
+    { label: 'short name', payload: { name: 'A', email: 'ada@example.com', password: 'password-123' } },
+    { label: 'invalid email', payload: { name: 'Ada', email: 'not-an-email', password: 'password-123' } },
+    { label: 'short password', payload: { name: 'Ada', email: 'ada@example.com', password: 'short' } },
+    { label: 'long password', payload: { name: 'Ada', email: 'ada@example.com', password: 'x'.repeat(73) } },
+    { label: 'missing password', payload: { name: 'Ada', email: 'ada@example.com' } },
+  ])('returns 422 for invalid input ($label)', async ({ payload }) => {
     const response = await registerRoute(registerRequest(payload));
     expect(response.status).toBe(422);
     expect(await response.json()).toMatchObject({ error: { code: 'VALIDATION_ERROR' } });
