@@ -20,7 +20,7 @@
     "db:test:migrate": "node --env-file-if-exists=.env scripts/with-test-db.mjs prisma migrate deploy",
     "db:test:reset": "node --env-file-if-exists=.env scripts/with-test-db.mjs prisma migrate reset --force --skip-seed",
     "prisma:generate": "prisma generate",
-    "alerts:run": "tsx scripts/run-alerts.ts",
+    "alerts:run": "NODE_OPTIONS=--conditions=react-server tsx scripts/run-alerts.ts",
     "screenshots": "tsx scripts/screenshot.ts"
   },
   "dependencies": {
@@ -47,6 +47,7 @@
     "prettier": "^3.10.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
     "prisma": "^6.19.3",
+    "server-only": "^0.0.1",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
     "typescript": "^5",

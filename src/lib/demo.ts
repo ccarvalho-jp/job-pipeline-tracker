@@ -10,16 +10,22 @@ export const DEFAULT_DEMO_ACCOUNT: DemoAccount = {
   password: 'demo-password-123',
 };
 
+type Env = Record<string, string | undefined>;
+
+/** Demo credentials from the environment, with safe defaults matching the seed. */
+export function resolveDemoAccount(env: Env = process.env): DemoAccount {
+  return {
+    name: env.DEMO_USER_NAME?.trim() || DEFAULT_DEMO_ACCOUNT.name,
+    email: env.DEMO_USER_EMAIL?.trim().toLowerCase() || DEFAULT_DEMO_ACCOUNT.email,
+    password: env.DEMO_USER_PASSWORD || DEFAULT_DEMO_ACCOUNT.password,
+  };
+}
+
 /**
- * Demo mode is opt-in (DEMO_MODE=true). The same values are used by the seed
+ * Demo mode is opt-in (DEMO_MODE=true). The same account is used by the seed
  * script, the one-click login route and the landing page button.
  */
-export function getDemoAccount(): DemoAccount | null {
-  if (process.env.DEMO_MODE !== 'true') return null;
-
-  return {
-    name: process.env.DEMO_USER_NAME?.trim() || DEFAULT_DEMO_ACCOUNT.name,
-    email: (process.env.DEMO_USER_EMAIL?.trim().toLowerCase() || DEFAULT_DEMO_ACCOUNT.email),
-    password: process.env.DEMO_USER_PASSWORD || DEFAULT_DEMO_ACCOUNT.password,
-  };
+export function getDemoAccount(env: Env = process.env): DemoAccount | null {
+  if (env.DEMO_MODE !== 'true') return null;
+  return resolveDemoAccount(env);
 }
