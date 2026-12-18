@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { ConfirmDialog } from '@/components/common/confirm-dialog';
 import { labelClass, primaryButtonClass, selectClass } from '@/components/applications/form-controls';
@@ -27,10 +27,6 @@ export function StatusControl({ applicationId, currentStatus, company, role }: S
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [pendingReopen, setPendingReopen] = useState<ApplicationStatus | null>(null);
-
-  useEffect(() => {
-    setTarget(currentStatus);
-  }, [currentStatus]);
 
   async function move(toStatus: ApplicationStatus, reopen: boolean) {
     setBusy(true);

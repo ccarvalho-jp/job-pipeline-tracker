@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { getDemoAccount } from '@/lib/demo';
 import { signIn } from '@/server/auth';
+import { appBaseUrl } from '@/server/email/provider';
 import { isAppError } from '@/server/errors';
 import { assertSameOrigin } from '@/server/http';
 
@@ -30,10 +31,10 @@ export async function POST(request: Request) {
       );
     }
     // Seeded demo user is missing or the password does not match.
-    return NextResponse.redirect(new URL('/login?demo=unavailable', request.url), {
+    return NextResponse.redirect(new URL('/login?demo=unavailable', appBaseUrl()), {
       status: 303,
     });
   }
 
-  return NextResponse.redirect(new URL('/app', request.url), { status: 303 });
+  return NextResponse.redirect(new URL('/app', appBaseUrl()), { status: 303 });
 }

@@ -15,7 +15,6 @@ import {
 } from '@/components/applications/form-controls';
 import { PORTALS, PORTAL_LABELS, type Portal } from '@/lib/domain/portal';
 import { APPLICATION_STATUSES, STATUS_LABELS, type ApplicationStatus } from '@/lib/domain/status';
-import { toDateInputValue } from '@/lib/format';
 import type { ResumeSummary } from '@/server/services/resumes';
 
 type ApplicationFormProps = {

@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 
 import {
   cardClass,
@@ -30,10 +30,6 @@ export function FollowUpPanel({ applicationId, followUps }: FollowUpPanelProps) 
   const [error, setError] = useState('');
   const [pendingDelete, setPendingDelete] = useState<FollowUpItem | null>(null);
   const [now] = useState(() => Date.now());
-
-  useEffect(() => {
-    setDueDate(toDateInputValue(new Date(Date.now() + 86_400_000)));
-  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -182,6 +178,9 @@ export function FollowUpPanel({ applicationId, followUps }: FollowUpPanelProps) 
               id="follow-up-date"
               type="date"
               value={dueDate}
+              onFocus={() => {
+                if (!dueDate) setDueDate(toDateInputValue(new Date(Date.now() + 86_400_000)));
+              }}
               onChange={(event) => setDueDate(event.target.value)}
               className={`${inputClass} mt-1.5`}
             />

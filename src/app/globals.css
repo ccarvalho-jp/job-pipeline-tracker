@@ -1,30 +1,179 @@
 @import 'tailwindcss';
 
-:root {
-  color-scheme: light;
-  --background: #faf9f6;
-  --foreground: #1f2933;
+/* ---------------------------------------------------------------------------
+   Job Pipeline Tracker — design tokens
+
+   The application desk: warm paper ground, near-black ink, one bottle-green
+   accent for action and progress, burnt sienna reserved for attention
+   (stale roles, errors). Fraunces for display, Manrope for the interface,
+   JetBrains Mono for stamps, labels and credentials.
+--------------------------------------------------------------------------- */
+
+@theme inline {
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: var(--font-fraunces), 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Consolas,
+    monospace;
 }
 
-html {
-  min-height: 100%;
+@theme {
+  /* Paper and ink */
+  --color-paper: #f6f0e4;
+  --color-paper-deep: #ece2d0;
+  --color-card: #fffcf6;
+  --color-ink: #1d1b17;
+  --color-ink-soft: #47423a;
+  --color-ink-muted: #5f574b;
+
+  /* Hairlines */
+  --color-line: #ddd2bd;
+  --color-line-strong: #8a7c64;
+
+  /* Bottle-green accent */
+  --color-pine: #1d4b3a;
+  --color-pine-deep: #133528;
+  --color-pine-mid: #2f6a54;
+  --color-pine-soft: #e0ebe3;
+  --color-pine-tint: #eef3ec;
+
+  /* Burnt-sienna signal */
+  --color-sienna: #a8431f;
+  --color-sienna-deep: #8a3416;
+  --color-sienna-soft: #f7e3d7;
+
+  /* Ochre support */
+  --color-ochre: #8a5f12;
+  --color-ochre-deep: #6b4708;
+  --color-ochre-soft: #f5e8cc;
+
+  /* Shape */
+  --radius-field: 0.625rem;
+  --radius-card: 1rem;
+  --radius-panel: 1.5rem;
+
+  /* Depth — paper cards lift off the desk, never float in a void */
+  --shadow-card: 0 1px 2px rgba(29, 27, 23, 0.05), 0 12px 28px -18px rgba(29, 27, 23, 0.25);
+  --shadow-lift: 0 2px 4px rgba(29, 27, 23, 0.06), 0 24px 48px -24px rgba(29, 27, 23, 0.35);
+  --shadow-stamp: 0 18px 40px -22px rgba(29, 27, 23, 0.45);
+
+  /* Motion — short, purposeful */
+  --ease-desk: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --animate-rise: rise 240ms var(--ease-desk) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
 }
 
-body {
-  margin: 0;
-  background: var(--background);
-  color: var(--foreground);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
+@layer base {
+  html {
+    min-height: 100%;
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100%;
+    margin: 0;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p,
+  li,
+  dd {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background-color: #d9e6da;
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus-ring, var(--color-pine));
+    outline-offset: 3px;
+  }
+
+  input::placeholder {
+    color: var(--color-ink-muted);
+    opacity: 1;
+  }
 }
 
-::selection {
-  background: #dbe7dc;
+/* Small caps-ish label used above headings and on stamps */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
 }
 
-:focus-visible {
-  outline: 3px solid #245244;
-  outline-offset: 2px;
+/* Keyboard escape hatch, first in the tab order on every page */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  padding: 0.625rem 1.125rem;
+  border-radius: 999px;
+  background-color: var(--color-ink);
+  color: var(--color-paper);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transform: translateY(-200%);
+  transition: transform 160ms var(--ease-desk);
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+}
+
+/* Subtle paper grain. Content inside the grain surface should sit at z-10. */
+.texture-grain {
+  position: relative;
+  isolation: isolate;
+}
+
+.texture-grain::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.32;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.11 0 0 0 0 0.1 0 0 0 0 0.08 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* Ledger rules for the hero ground */
+.ruled-paper {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 47px,
+    color-mix(in srgb, var(--color-line) 55%, transparent) 47px,
+    color-mix(in srgb, var(--color-line) 55%, transparent) 48px
+  );
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.45) 58%, transparent 92%);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -32,6 +181,7 @@ body {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;

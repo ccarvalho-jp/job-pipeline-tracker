@@ -29,7 +29,8 @@ export default defineConfig({
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: 'npm run start -- --port 3010',
+    command:
+      'mkdir -p .next/standalone/.next && cp -R .next/static .next/standalone/.next/static && PORT=3010 node .next/standalone/server.js',
     url: `${baseURL}/api/health`,
     reuseExistingServer: false,
     timeout: 180_000,
