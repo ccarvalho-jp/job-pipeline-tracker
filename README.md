@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/ccarvalho-jp/job-pipeline-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/ccarvalho-jp/job-pipeline-tracker/actions/workflows/ci.yml)
 
-> **Live demo:** [Try the demo](https://job-pipeline-tracker.vercel.app) · **Demo account:** `demo@jobtracker.dev` / `demo-password-123`
+> **Local demo account:** `demo@jobtracker.dev` / `demo-password-123` (available after starting the app with Docker Compose below). No hosted demo is configured yet.
 >
 > The demo contains fictional data. Visitors share the demo account, so its records may be changed or reset.
 
