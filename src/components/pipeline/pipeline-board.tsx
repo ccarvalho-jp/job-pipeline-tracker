@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useState, type DragEvent } from 'react';
+import { useCallback, useMemo, useState, type DragEvent } from 'react';
 
 import { ConfirmDialog } from '@/components/common/confirm-dialog';
 import { PortalChip } from '@/components/common/portal-chip';
@@ -43,10 +43,6 @@ export function PipelineBoard({ initialApplications }: PipelineBoardProps) {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    setApplications(initialApplications);
-  }, [initialApplications]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
