@@ -315,7 +315,7 @@ async function main() {
           fileName: version.fileName,
           mimeType: 'application/pdf',
           sizeBytes: data.length,
-          data,
+          data: new Uint8Array(data),
           createdAt: addDays(now, -60 + resumes.length * 10),
         },
       }),
