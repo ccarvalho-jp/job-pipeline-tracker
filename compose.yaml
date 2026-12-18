@@ -1,0 +1,72 @@
+name: job-pipeline-tracker
+
+# One command from zero: `docker compose up --build`
+#   1. db       – Postgres 16 with a healthcheck
+#   2. migrate  – applies migrations and seeds the demo account (one-shot)
+#   3. app      – standalone Next.js server on http://localhost:${APP_PORT:-3000}
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: jobtracker-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-jobtracker}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-jobtracker}
+      POSTGRES_DB: ${POSTGRES_DB:-jobtracker}
+    ports:
+      - '${POSTGRES_PORT:-5433}:5432'
+    volumes:
+      - jobtracker_pgdata:/var/lib/postgresql/data
+      - ./docker/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+
+  migrate:
+    build:
+      context: .
+      target: builder
+    command: sh -c "npx prisma migrate deploy && npx tsx prisma/seed.ts"
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-jobtracker}:${POSTGRES_PASSWORD:-jobtracker}@db:5432/${POSTGRES_DB:-jobtracker}?schema=public
+      DEMO_USER_NAME: ${DEMO_USER_NAME:-Alex Morgan}
+      DEMO_USER_EMAIL: ${DEMO_USER_EMAIL:-demo@jobtracker.dev}
+      DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD:-demo-password-123}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: 'no'
+
+  app:
+    build:
+      context: .
+      target: runner
+    container_name: jobtracker-app
+    restart: unless-stopped
+    ports:
+      - '${APP_PORT:-3000}:3000'
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-jobtracker}:${POSTGRES_PASSWORD:-jobtracker}@db:5432/${POSTGRES_DB:-jobtracker}?schema=public
+      AUTH_SECRET: ${AUTH_SECRET:-local-docker-secret-change-me-please}
+      AUTH_URL: ${AUTH_URL:-http://localhost:3000}
+      AUTH_TRUST_HOST: 'true'
+      DEMO_MODE: ${DEMO_MODE:-true}
+      DEMO_USER_NAME: ${DEMO_USER_NAME:-Alex Morgan}
+      DEMO_USER_EMAIL: ${DEMO_USER_EMAIL:-demo@jobtracker.dev}
+      DEMO_USER_PASSWORD: ${DEMO_USER_PASSWORD:-demo-password-123}
+      CRON_SECRET: ${CRON_SECRET:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      ALERT_EMAIL_FROM: ${ALERT_EMAIL_FROM:-}
+      IMPORT_TIMEOUT_MS: ${IMPORT_TIMEOUT_MS:-5000}
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  jobtracker_pgdata:
